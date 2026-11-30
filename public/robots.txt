@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /adm
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://projeto-arquice.vercel.app/sitemap.xml
