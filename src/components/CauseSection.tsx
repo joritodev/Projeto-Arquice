@@ -1,38 +1,40 @@
-import { Target, Heart, Lightbulb } from "lucide-react";
 import { IMAGES } from "../config/siteConfig";
 import { getImagePath } from "../utils/imageLoader";
 
 const CausePicture = getImagePath(IMAGES.cause);
 
+const blocos = [
+  {
+    titulo: "O que a associação faz",
+    texto:
+      "Organiza as famílias em projetos de empreendimento, esporte e cultura. A oficina de costura, por exemplo, ensina uma profissão e gera renda dentro da própria comunidade.",
+  },
+  {
+    titulo: "Como a gente trabalha",
+    texto:
+      "Não é ajuda de uma vez só. O objetivo é que cada família ganhe autonomia, com formação, trabalho e a cultura quilombola no centro de tudo.",
+  },
+];
+
 export function CauseSection() {
   return (
-    <section 
-      id="causa" 
-      className="relative isolate overflow-hidden py-20 md:py-28 bg-background"
-      aria-labelledby="cause-heading"
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute top-1/4 -right-32 h-[30rem] w-[30rem] rounded-full bg-brand-blue/[0.05] blur-3xl" />
-      </div>
+    <section id="causa" aria-labelledby="cause-heading" className="py-20 md:py-28">
+      <div className="container mx-auto px-4 md:px-6">
+        <h2 id="cause-heading" className="titulo-faixa max-w-[16ch] text-[44px] md:text-[64px]" data-reveal>
+          Nossa causa
+        </h2>
 
-      <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto text-center mb-16" data-reveal>
-          <h2 id="cause-heading" className="mb-6">
-            Nossa Causa Social
-          </h2>
-          <p className="text-xl text-muted-foreground">
-            Atuamos na transformação de vidas através da educação, inclusão social e apoio às 
-            pessoas em situação de vulnerabilidade. Nosso compromisso é construir uma sociedade 
-            mais justa e igualitária.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-          <div className="relative rounded-lg overflow-hidden" data-reveal>
+        <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-7" data-reveal>
+            <p className="text-2xl font-bold leading-snug md:text-[28px] md:leading-[1.35]">
+              Em Curralinho Morrinhos, muitas famílias ainda vivem sem acesso
+              fácil a escola de qualidade, saúde e trabalho. Mesmo com poucos
+              recursos, elas seguem construindo um futuro melhor.
+            </p>
             <img
               src={CausePicture}
-              alt="Crianças em programa educacional da OSC"
-              className="w-full h-[400px] object-cover"
+              alt="Doações organizadas na sede da associação"
+              className="mt-10 aspect-[16/9] w-full rounded-[var(--radius)] object-cover"
               width={1600}
               height={900}
               loading="lazy"
@@ -40,44 +42,14 @@ export function CauseSection() {
             />
           </div>
 
-          <div
-            className="space-y-6"
-            data-reveal
-            style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-          >
-            <div className="border-l-4 border-brand pl-6">
-              <h3 className="mb-3 flex items-center gap-2">
-                <Target className="h-6 w-6 text-brand" aria-hidden="true" />
-                O Problema
-              </h3>
-              <p className="text-muted-foreground">
-                Todos os dias, os moradores desta pequena comunidade enfrentam desafios que refletem a dura realidade da desigualdade social. A falta de acesso à educação de qualidade, à saúde e a oportunidades de trabalho limita o desenvolvimento de muitas famílias, que lutam para construir um futuro melhor mesmo com poucos recursos.
-              </p>
-            </div>
-
-            <div className="border-l-4 border-brand pl-6">
-              <h3 className="mb-3 flex items-center gap-2">
-                <Lightbulb className="h-6 w-6 text-brand" aria-hidden="true" />
-                Nossa Solução
-              </h3>
-              <p className="text-muted-foreground">
-                Através de programas estruturados de educação, capacitação profissional e apoio 
-                psicossocial, oferecemos ferramentas reais para que cada pessoa possa transformar 
-                sua própria realidade. Acreditamos no potencial humano e trabalhamos para desenvolvê-lo.
-              </p>
-            </div>
-
-            <div className="border-l-4 border-brand pl-6">
-              <h3 className="mb-3 flex items-center gap-2">
-                <Heart className="h-6 w-6 text-brand" aria-hidden="true" />
-                Nosso Diferencial
-              </h3>
-              <p className="text-muted-foreground">
-                Atuação personalizada, equipe multidisciplinar qualificada e acompanhamento contínuo. 
-                Não oferecemos apenas assistência temporária, mas construímos caminhos sustentáveis 
-                para a autonomia e dignidade de cada beneficiário.
-              </p>
-            </div>
+          <div className="flex flex-col gap-10 md:col-span-5 md:pt-2" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
+            {blocos.map((b) => (
+              <div key={b.titulo}>
+                <span className="mb-4 block h-1.5 w-12 rounded-full bg-brand" aria-hidden="true" />
+                <h3 className="text-2xl md:text-[26px]">{b.titulo}</h3>
+                <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{b.texto}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>

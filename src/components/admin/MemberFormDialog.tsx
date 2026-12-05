@@ -112,7 +112,7 @@ export function MemberFormDialog({
             onSubmit={handleSubmit}
             className="space-y-4 order-2 lg:order-1 lg:pr-12"
           >
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-name">Nome *</Label>
               <Input
                 id="member-name"
@@ -124,7 +124,7 @@ export function MemberFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-role">Cargo / função</Label>
               <Input
                 id="member-role"
@@ -134,7 +134,7 @@ export function MemberFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-bio">Biografia</Label>
               <Textarea
                 id="member-bio"
@@ -145,7 +145,7 @@ export function MemberFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-importance">Importância / atuação</Label>
               <Textarea
                 id="member-importance"
@@ -156,7 +156,7 @@ export function MemberFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-image">Foto</Label>
               <Input
                 id="member-image"
@@ -170,7 +170,7 @@ export function MemberFormDialog({
               )}
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-linkedin">LinkedIn (URL)</Label>
               <Input
                 id="member-linkedin"
@@ -180,7 +180,7 @@ export function MemberFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="member-email">Email</Label>
               <Input
                 id="member-email"

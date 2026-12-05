@@ -32,24 +32,19 @@ export function TeamSection() {
   }, []);
 
   return (
-    <section
-      id="equipe"
-      className="py-20 md:py-28 bg-secondary/5"
-      aria-labelledby="team-heading"
-    >
-      <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto text-center mb-16" data-reveal>
-          <h2 id="team-heading" className="mb-6">
-            Principais Representantes
+    <section id="equipe" aria-labelledby="team-heading" className="py-20 md:py-28">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="max-w-[60ch]" data-reveal>
+          <h2 id="team-heading" className="titulo-faixa text-[44px] md:text-[64px]">
+            Quem está à frente
           </h2>
-          <p className="text-xl text-muted-foreground">
-            Nossa equipe de liderança é formada por profissionais comprometidos,
-            experientes e apaixonados pela causa social.
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">
+            Pessoas da própria comunidade que tocam a associação no dia a dia.
           </p>
         </div>
 
         {team.length > 0 && (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8" data-reveal>
+          <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
             {team.map((member) => (
               <MemberCard key={member.id} member={member} />
             ))}

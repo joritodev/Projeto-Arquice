@@ -1,15 +1,19 @@
 import { Link } from "react-router-dom";
 import { Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { useScrollToSection } from "../hooks/useScrollToSection";
+import { getImagePath } from "../utils/imageLoader";
 import {
   ORG_NAME,
-  ORG_DESCRIPTION,
+  ORG_FULL_NAME,
+  IMAGES,
   ORG_CNPJ,
   CONTACT_EMAIL,
   CONTACT_PHONE,
   CONTACT_ADDRESS,
   SOCIAL_MEDIA,
 } from "../config/siteConfig";
+
+const Logo = getImagePath(IMAGES.logo);
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -23,133 +27,72 @@ export function Footer() {
     scrollToSection(hash);
   };
 
+  const linkClass = "text-primary-foreground/80 transition-colors hover:text-primary-foreground";
+
   return (
     <footer className="bg-primary text-primary-foreground" role="contentinfo">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
-          {/* Logo e Descrição */}
-          <div className="md:col-span-2">
-            <span className="text-xl">{ORG_NAME}</span>
-            <br />
-            <p className="opacity-90 mb-4">{ORG_DESCRIPTION}</p>
-            <div className="flex gap-3">
+      <div className="trama" aria-hidden="true" />
+      <div className="container mx-auto px-4 pb-10 pt-14 md:px-6">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3">
+              <img src={Logo} alt="" className="h-14 w-auto" width={72} height={56} loading="lazy" />
+              <span className="titulo-faixa text-[34px]">{ORG_NAME}</span>
+            </div>
+            <p className="mt-4 max-w-[40ch] text-primary-foreground/80">{ORG_FULL_NAME}</p>
+            {SOCIAL_MEDIA.instagram && SOCIAL_MEDIA.instagram !== "#" && (
               <a
                 href={SOCIAL_MEDIA.instagram}
-                className="h-10 w-10 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-primary-foreground/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Instagram"
-                target={
-                  SOCIAL_MEDIA.instagram.startsWith("http")
-                    ? "_blank"
-                    : undefined
-                }
-                rel={
-                  SOCIAL_MEDIA.instagram.startsWith("http")
-                    ? "noopener noreferrer"
-                    : undefined
-                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-full border-2 border-primary-foreground/70 px-4 py-2 font-bold hover:bg-primary-foreground/10"
               >
-                <Instagram className="h-5 w-5" aria-hidden="true" />
+                <Instagram className="size-5" aria-hidden="true" />
+                Siga no Instagram
               </a>
-            </div>
+            )}
           </div>
 
-          {/* Links Rápidos */}
-          <div>
-            <h3 className="mb-4">Links Rápidos</h3>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href="#sobre"
-                  onClick={(e) => handleHashClick(e, "#sobre")}
-                  className="opacity-90 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  Quem Somos
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#projetos"
-                  onClick={(e) => handleHashClick(e, "#projetos")}
-                  className="opacity-90 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  Projetos
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#doacoes"
-                  onClick={(e) => handleHashClick(e, "#doacoes")}
-                  className="opacity-90 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  Como Doar
-                </a>
-              </li>
-              <li>
-                <Link
-                  to="/privacidade"
-                  className="opacity-90 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  Política de Privacidade
-                </Link>
-              </li>
+          <nav className="md:col-span-3" aria-label="Links do rodapé">
+            <h3 className="text-lg">No site</h3>
+            <ul className="mt-4 space-y-3">
+              <li><a href="#sobre" onClick={(e) => handleHashClick(e, "#sobre")} className={linkClass}>Quem somos</a></li>
+              <li><a href="#projetos" onClick={(e) => handleHashClick(e, "#projetos")} className={linkClass}>Projetos</a></li>
+              <li><a href="#doacoes" onClick={(e) => handleHashClick(e, "#doacoes")} className={linkClass}>Como doar</a></li>
+              <li><Link to="/privacidade" className={linkClass}>Política de privacidade</Link></li>
             </ul>
-          </div>
+          </nav>
 
-          {/* Contato */}
-          <div>
-            <h3 className="mb-4">Contato</h3>
-            <ul className="space-y-3 opacity-90">
+          <div className="md:col-span-4">
+            <h3 className="text-lg">Contato</h3>
+            <ul className="mt-4 space-y-4 text-primary-foreground/80">
               <li className="flex items-start gap-3">
-                <MapPin
-                  className="h-5 w-5 mt-0.5 flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="text-sm leading-relaxed">
+                <MapPin className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+                <span>
                   {CONTACT_ADDRESS.street}
                   <br />
-                  {CONTACT_ADDRESS.neighborhood}, {CONTACT_ADDRESS.city} -{" "}
-                  {CONTACT_ADDRESS.state}
+                  {CONTACT_ADDRESS.neighborhood}, {CONTACT_ADDRESS.city}, {CONTACT_ADDRESS.state}
                 </span>
               </li>
               <li>
-                <a
-                  href={`tel:${CONTACT_PHONE.replace(/\D/g, "")}`}
-                  className="flex items-center gap-2 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  <Phone className="h-5 w-5" aria-hidden="true" />
-                  <span className="text-sm">{CONTACT_PHONE}</span>
+                <a href={`tel:+55${CONTACT_PHONE.replace(/\D/g, "")}`} className="flex items-center gap-3 hover:text-primary-foreground">
+                  <Phone className="size-5 text-brand" aria-hidden="true" />
+                  {CONTACT_PHONE}
                 </a>
               </li>
               <li>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="flex items-center gap-2 hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                >
-                  <Mail className="h-5 w-5" aria-hidden="true" />
-                  <span className="text-sm">{CONTACT_EMAIL}</span>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-3 break-all hover:text-primary-foreground">
+                  <Mail className="size-5 shrink-0 text-brand" aria-hidden="true" />
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-primary-foreground/20 pt-8 text-center">
-          <p className="text-sm opacity-90">
-            © {currentYear} {ORG_NAME}. Todos os direitos reservados.
-          </p>
-          <p className="text-sm opacity-75 mt-2">
-            CNPJ: {ORG_CNPJ} | Utilidade Pública Municipal
-          </p>
-          <p className="text-xs opacity-60 mt-2">
-            <Link
-              to="/privacidade"
-              className="hover:opacity-100 transition-opacity underline"
-            >
-              Política de Privacidade
-            </Link>
-            {" | "}
-            Conforme LGPD (Lei 13.709/2018)
-          </p>
+        <div className="mt-12 flex flex-col gap-2 border-t border-primary-foreground/15 pt-6 text-sm text-primary-foreground/65 md:flex-row md:justify-between">
+          <p>© {currentYear} {ORG_NAME}. CNPJ {ORG_CNPJ}. Utilidade Pública Municipal.</p>
+          <p>Dados tratados conforme a LGPD (Lei 13.709/2018).</p>
         </div>
       </div>
     </footer>

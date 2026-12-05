@@ -6,6 +6,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { apiUrl } from '../lib/api';
+import { AuthShell } from '../components/AuthShell';
 
 const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -49,16 +50,16 @@ const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card className="w-full max-w-md p-2">
         <CardHeader>
-          <CardTitle>Recuperar Senha</CardTitle>
+          <CardTitle className="text-3xl">Recuperar senha</CardTitle>
           <CardDescription>Digite seu email para receber um link de recuperação</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
+            <div className="space-y-2">
+              <Label htmlFor="email">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -77,23 +78,23 @@ const ForgotPasswordPage: React.FC = () => {
 
             {message && (
               <Alert>
-                <AlertDescription className="text-green-700">{message}</AlertDescription>
+                <AlertDescription className="text-success">{message}</AlertDescription>
               </Alert>
             )}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Enviando...' : 'Enviar Link de Recuperação'}
+              {loading ? 'Enviando...' : 'Enviar link de recuperação'}
             </Button>
 
             <div className="text-center">
-              <Link to="/login" className="text-sm text-blue-600 hover:underline">
-                Voltar ao Login
+              <Link to="/login" className="text-[15px] font-bold underline underline-offset-4">
+                Voltar ao login
               </Link>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 };
 

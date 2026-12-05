@@ -2,26 +2,28 @@ import { useEffect } from "react";
 
 /**
  * Revela elementos marcados com `data-reveal` quando entram na viewport.
- * Usa a API nativa de IntersectionObserver e dispara apenas uma vez por elemento.
+ * Usa IntersectionObserver e dispara uma vez por elemento.
  *
- * Respeita `prefers-reduced-motion`: nesse caso (ou sem suporte ao observer),
- * o conteúdo é exibido imediatamente, sem animação.
+ * Também observa elementos que aparecem depois (conteúdo que chega da API),
+ * e usa threshold 0 para que blocos mais altos que a tela não fiquem invisíveis.
+ * Com `prefers-reduced-motion` ou sem suporte ao observer, mostra tudo direto.
  */
 export function useRevealOnScroll() {
   useEffect(() => {
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-reveal]"),
-    );
-
-    if (elements.length === 0) return;
+    const revealAll = (root: ParentNode = document) =>
+      root
+        .querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])")
+        .forEach((el) => el.setAttribute("data-revealed", "true"));
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      elements.forEach((el) => el.setAttribute("data-revealed", "true"));
-      return;
+      revealAll();
+      const mo = new MutationObserver(() => revealAll());
+      mo.observe(document.body, { childList: true, subtree: true });
+      return () => mo.disconnect();
     }
 
     const observer = new IntersectionObserver(
@@ -33,11 +35,27 @@ export function useRevealOnScroll() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -6% 0px" },
     );
 
-    elements.forEach((el) => observer.observe(el));
+    const observed = new WeakSet<Element>();
+    const observeNew = () => {
+      document
+        .querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])")
+        .forEach((el) => {
+          if (observed.has(el)) return;
+          observed.add(el);
+          observer.observe(el);
+        });
+    };
 
-    return () => observer.disconnect();
+    observeNew();
+    const mo = new MutationObserver(observeNew);
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      mo.disconnect();
+      observer.disconnect();
+    };
   }, []);
 }

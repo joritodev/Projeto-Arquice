@@ -97,7 +97,7 @@ No MongoDB Atlas, edite o documento do utilizador e defina `role: "admin"`.
 1. Aceda a `https://SEU-SITE.vercel.app/login`
 2. Faça login
 3. Em `/adm`, reveja os dados (vêm de `siteConfig.ts` até ao primeiro guardar)
-4. Clique **Guardar** para persistir no MongoDB
+4. Clique **Publicar no site** para persistir no MongoDB
 5. Use **Recarregar do servidor** para confirmar
 
 ## Checklist pós-deploy

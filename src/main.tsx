@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/atkinson-hyperlegible-next/index.css'
 import './styles/globals.css'
 import { FAVICON_PATH } from './config/siteConfig.ts'
 

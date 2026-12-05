@@ -26,7 +26,7 @@ type TabHelpDialogProps = {
   items: HelpItem[];
   /**
    * Texto do aviso destacado no rodapé. Quando omitido, mostra o lembrete
-   * padrão para clicar em "Guardar". Passe `null` para ocultar o aviso.
+   * padrão para clicar em "Publicar no site". Passe `null` para ocultar o aviso.
    */
   note?: React.ReactNode | null;
 };
@@ -40,7 +40,7 @@ type TabHelpDialogProps = {
 const DEFAULT_NOTE = (
   <>
     <strong>Importante:</strong> depois de alterar qualquer campo, clique no
-    botão <strong>Guardar</strong> (no topo da página) para que as mudanças
+    botão <strong>Publicar no site</strong> (no topo da página) para que as mudanças
     apareçam no site.
   </>
 );

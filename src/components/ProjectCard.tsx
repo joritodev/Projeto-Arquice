@@ -1,106 +1,81 @@
-import { Heart, CheckCircle2 } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Badge } from "./ui/badge";
 import { getProjectIcon, type Project } from "../config/projects";
+import { cn } from "./ui/utils";
 
 type ProjectCardProps = {
   project: Project;
   /**
-   * Handler do botão "Contribuir". Quando fornecido, o botão vira um link
+   * Handler do botão "Apoiar". Quando fornecido, o botão vira um link
    * âncora (#doacoes). Quando ausente (ex.: pré-visualização no ADM), o botão
    * é inerte e não navega.
    */
   onContribute?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** Layout largo (uma linha só), usado quando há um único projeto. */
+  wide?: boolean;
 };
 
-export function ProjectCard({ project, onContribute }: ProjectCardProps) {
+export function ProjectCard({ project, onContribute, wide = false }: ProjectCardProps) {
   const Icon = getProjectIcon(project.icon);
   const reached = project.goalReached;
 
   return (
-    <Card className="card-interactive relative flex flex-col">
-      {reached && (
-        <Badge className="absolute right-4 top-4 bg-success text-success-foreground">
-          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-          Meta Alcançada
-        </Badge>
+    <article
+      className={cn(
+        "relative flex h-full flex-col gap-6 rounded-[var(--radius)] p-7 md:p-8",
+        reached ? "bg-card ring-1 ring-border" : "bg-brand-green text-primary-foreground",
+        wide && "md:grid md:grid-cols-[1fr_auto] md:items-end md:gap-12 md:p-10",
       )}
-
-      <CardHeader>
-        <div
-          className={`h-12 w-12 rounded-full flex items-center justify-center mb-4 ${
-            reached ? "bg-success/10" : "bg-brand/10"
-          }`}
-        >
-          <Icon
-            className={`h-6 w-6 ${reached ? "text-success" : "text-brand"}`}
-            aria-hidden="true"
-          />
-        </div>
-        <CardTitle>{project.title || "Título do projeto"}</CardTitle>
-        <CardDescription>
-          {project.description || "Descrição do projeto aparecerá aqui."}
-        </CardDescription>
-      </CardHeader>
-
-      <CardContent className="flex-1">
-        <div className="space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-2 gap-2">
-              <span className="text-sm">
-                Meta: R$ {(project.goal || 0).toLocaleString("pt-BR")}
-              </span>
-              {reached && (
-                <span className="text-sm font-medium text-success">
-                  100%
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="bg-secondary/20 p-3 rounded">
-            <p className="text-sm flex items-center gap-2">
-              <Heart
-                className={`h-4 w-4 ${reached ? "text-success" : "text-brand"}`}
-                aria-hidden="true"
-              />
-              {project.impact || "Impacto do projeto"}
-            </p>
-          </div>
-        </div>
-      </CardContent>
-
-      <CardFooter>
-        {reached ? (
-          <Button
-            variant="outline"
-            className="w-full"
-            type="button"
-            disabled
-            aria-label="Projeto concluído"
+    >
+      <div>
+        <div className="flex items-center gap-3">
+          <span
+            className={cn(
+              "grid size-12 shrink-0 place-items-center rounded-full",
+              reached ? "bg-brand-green text-primary-foreground" : "bg-brand text-brand-foreground",
+            )}
           >
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            Projeto Concluído
-          </Button>
-        ) : onContribute ? (
-          <Button className="w-full" asChild>
-            <a href="#doacoes" onClick={onContribute}>
-              Contribuir com este Projeto
-            </a>
-          </Button>
-        ) : (
-          <Button className="w-full" type="button">
-            Contribuir com este Projeto
-          </Button>
+            <Icon className="size-6" aria-hidden="true" />
+          </span>
+          {reached && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-muted px-3 py-1 text-sm font-bold text-success">
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+              Meta alcançada
+            </span>
+          )}
+        </div>
+        <h3 className={cn("mt-5 text-[28px] leading-tight", wide && "md:text-[34px]")}>
+          {project.title || "Título do projeto"}
+        </h3>
+        <p className={cn("mt-3 max-w-[56ch] text-lg leading-relaxed", reached ? "text-muted-foreground" : "text-primary-foreground/85")}>
+          {project.description || "A descrição do projeto aparece aqui."}
+        </p>
+      </div>
+
+      <div className={cn("mt-auto", wide && "md:mt-0 md:min-w-[260px]")}>
+        <p className={cn("text-[15px]", reached ? "text-muted-foreground" : "text-primary-foreground/80")}>Meta do projeto</p>
+        <p className={cn("numero text-[44px] leading-none", reached ? "text-brand-green" : "text-brand")}>
+          R$ {(project.goal || 0).toLocaleString("pt-BR")}
+        </p>
+        {project.impact && (
+          <p className={cn("mt-2 text-[15px]", reached ? "text-muted-foreground" : "text-primary-foreground/80")}>{project.impact}</p>
         )}
-      </CardFooter>
-    </Card>
+        <div className="mt-6">
+          {reached ? (
+            <p className="font-bold text-success">Projeto concluído. Obrigado a quem apoiou.</p>
+          ) : onContribute ? (
+            <Button asChild size="lg">
+              <a href="#doacoes" onClick={onContribute}>
+                Apoiar este projeto
+              </a>
+            </Button>
+          ) : (
+            <Button type="button" size="lg" tabIndex={-1}>
+              Apoiar este projeto
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

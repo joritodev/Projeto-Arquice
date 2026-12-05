@@ -24,9 +24,9 @@ Guia de utilização do painel interno para gestão do conteúdo do site Arquice
 
 | Botão | Acção |
 |-------|-------|
-| **Recarregar do servidor** | `GET /api/site-config` — busca dados do MongoDB |
-| **Guardar** | `PUT /api/site-config` — grava alterações (requer JWT admin) |
-| **Logout** | Termina sessão e redireciona para `/login` |
+| **Recarregar do servidor** (menu lateral) | `GET /api/site-config` — busca dados do MongoDB |
+| **Publicar no site** | `PUT /api/site-config` — grava alterações (requer JWT admin) |
+| **Sair** (ícone no topo) | Termina sessão e redireciona para `/login` |
 
 ### Upload de imagens
 
@@ -57,8 +57,8 @@ sequenceDiagram
   end
 ```
 
-- **Antes do primeiro Guardar:** o formulário mostra valores de `src/config/siteConfig.ts`
-- **Após Guardar:** os dados passam a vir do MongoDB
+- **Antes do primeiro "Publicar no site":** o formulário mostra valores de `src/config/siteConfig.ts`
+- **Depois de "Publicar no site":** os dados passam a vir do MongoDB
 - **Recarregar do servidor:** sincroniza com o que está na base de dados
 
 ## Autenticação
