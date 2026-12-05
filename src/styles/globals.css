@@ -2,90 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Direção "Estandarte + Livro aberto" (dez/2026).
+   Cores tiradas do logo da Arquice: o sol, o morro verde, o rio e o punho preto.
+   Regra de forma: botões são pílula, cards 20px, campos 10px. */
 :root {
   --font-size: 16px;
-  /* Tipografia: corpo/UI em DM Sans, títulos em Fraunces (Google Fonts, display=swap) */
-  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
-  /* Off-white suave em vez de branco puro (#F8F9FA) */
-  --background: 210 20% 98%;
-  /* Grafite profundo em vez de preto puro (#111827) */
-  --foreground: 222 24% 13%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 24% 13%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 24% 13%;
-  --primary: 222 24% 13%;
-  --primary-foreground: 210 20% 98%;
-  --secondary: 210 16% 95%;
-  --secondary-foreground: 222 24% 13%;
-  --muted: 210 16% 95%;
-  --muted-foreground: 215 14% 40%;
-  --accent: 210 16% 95%;
-  --accent-foreground: 222 24% 13%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  /* Cores do logo (energia/vitalidade) — usadas em CTAs, hover e ícones de destaque */
-  --brand: 28 82% 45%;
-  --brand-foreground: 0 0% 100%;
-  --brand-green: 122 40% 34%;
-  --brand-blue: 205 70% 45%;
-  --success: 142 72% 29%;
-  --success-foreground: 0 0% 98%;
-  --success-muted: 142 60% 95%;
-  --success-border: 142 45% 80%;
-  --info: 217 80% 40%;
-  --info-foreground: 0 0% 98%;
-  --info-muted: 214 90% 95%;
-  --info-border: 213 70% 82%;
-  --warning: 32 80% 34%;
-  --warning-foreground: 0 0% 98%;
-  --warning-muted: 48 95% 94%;
-  --warning-border: 45 85% 78%;
-  --border: 214 16% 88%;
-  --input: 214 16% 88%;
-  /* Foco usa a cor de marca para reforçar a identidade */
-  --ring: 28 82% 45%;
-  --radius: 0.5rem;
-}
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI",
+    Roboto, Arial, sans-serif;
+  --font-heading: "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
 
-.dark {
-  --background: 222 28% 8%;
-  --foreground: 210 20% 96%;
-  --card: 222 24% 12%;
-  --card-foreground: 210 20% 96%;
-  --popover: 222 24% 12%;
-  --popover-foreground: 210 20% 96%;
-  --primary: 210 20% 96%;
-  --primary-foreground: 222 24% 13%;
-  --secondary: 217 19% 18%;
-  --secondary-foreground: 210 20% 96%;
-  --muted: 217 19% 18%;
-  --muted-foreground: 215 16% 65%;
-  --accent: 217 19% 18%;
-  --accent-foreground: 210 20% 96%;
-  --destructive: 0 62% 30%;
+  /* papel: fundo claro levemente esverdeado, sem bege */
+  --background: 75 14% 94%;
+  /* tinta: quase preto quente do punho do logo */
+  --foreground: 48 6% 12%;
+  --card: 72 20% 98%;
+  --card-foreground: 48 6% 12%;
+  --popover: 72 20% 98%;
+  --popover-foreground: 48 6% 12%;
+  /* carvão: topo do site, menus e botões secundários cheios */
+  --primary: 60 4% 8%;
+  --primary-foreground: 60 18% 95%;
+  --secondary: 70 10% 89%;
+  --secondary-foreground: 48 6% 12%;
+  --muted: 70 10% 89%;
+  --muted-foreground: 50 4% 33%;
+  --accent: 70 12% 90%;
+  --accent-foreground: 48 6% 12%;
+  --destructive: 4 70% 44%;
   --destructive-foreground: 0 0% 98%;
-  --brand: 30 88% 56%;
-  --brand-foreground: 222 24% 10%;
-  --brand-green: 122 38% 50%;
-  --brand-blue: 205 75% 62%;
-  --success: 142 65% 60%;
-  --success-foreground: 0 0% 9%;
-  --success-muted: 142 35% 14%;
-  --success-border: 142 35% 26%;
-  --info: 217 90% 70%;
-  --info-foreground: 0 0% 9%;
-  --info-muted: 214 45% 15%;
-  --info-border: 213 45% 27%;
-  --warning: 38 90% 62%;
-  --warning-foreground: 0 0% 9%;
-  --warning-muted: 38 45% 15%;
-  --warning-border: 40 45% 27%;
-  --border: 217 19% 22%;
-  --input: 217 19% 22%;
-  --ring: 30 88% 56%;
+  /* sol: só para doar e publicar */
+  --brand: 39 88% 52%;
+  --brand-foreground: 60 4% 8%;
+  /* mato: o morro do logo */
+  --brand-green: 134 40% 30%;
+  /* rio */
+  --brand-blue: 204 62% 44%;
+  --success: 134 40% 30%;
+  --success-foreground: 60 18% 95%;
+  --success-muted: 120 30% 92%;
+  --success-border: 130 25% 74%;
+  --info: 204 62% 36%;
+  --info-foreground: 0 0% 98%;
+  --info-muted: 204 50% 94%;
+  --info-border: 204 40% 78%;
+  --warning: 34 80% 30%;
+  --warning-foreground: 0 0% 98%;
+  --warning-muted: 42 90% 92%;
+  --warning-border: 40 70% 70%;
+  --border: 70 9% 83%;
+  --input: 80 7% 72%;
+  --ring: 39 88% 45%;
+  --radius: 1.25rem;
+  --radius-field: 0.625rem;
 }
 
 @layer base {
@@ -100,8 +68,26 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    @apply font-semibold;
-    letter-spacing: -0.015em;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Títulos de seção: condensados e em caixa-alta, como faixa de movimento */
+  .titulo-faixa {
+    font-family: var(--font-heading);
+    font-stretch: 72%;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.005em;
+  }
+
+  .numero {
+    font-family: var(--font-heading);
+    font-stretch: 75%;
+    font-weight: 900;
+    font-variant-numeric: lining-nums;
   }
   
   h1 {
@@ -141,7 +127,21 @@
 @layer components {
   /* Feedback visual fluido para cards interativos/clicáveis */
   .card-interactive {
-    @apply transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg;
+    @apply transition-transform duration-300 ease-out hover:-translate-y-1;
+  }
+
+  /* Trama: faixa em dentes inspirada na pulseira do punho do logo */
+  .trama {
+    height: 14px;
+    background:
+      conic-gradient(from 135deg at 50% 0, hsl(var(--brand)) 90deg, transparent 0) 0 0 / 28px 14px,
+      hsl(var(--primary));
+  }
+  .trama-invertida {
+    height: 14px;
+    background:
+      conic-gradient(from -45deg at 50% 100%, hsl(var(--primary)) 90deg, transparent 0) 0 0 / 28px 14px,
+      hsl(var(--brand));
   }
 }
 
@@ -184,4 +184,16 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+/* Entrada do topo: sobe e aparece uma vez ao abrir a página */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-entra {
+    animation: hero-entra 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--entra-delay, 0ms);
+  }
+  @keyframes hero-entra {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
 }

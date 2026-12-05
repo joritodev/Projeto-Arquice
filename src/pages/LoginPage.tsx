@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { AuthShell } from '../components/AuthShell';
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -24,16 +25,16 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card className="w-full max-w-md p-2">
         <CardHeader>
-          <CardTitle>Login</CardTitle>
-          <CardDescription>Entre com suas credenciais</CardDescription>
+          <CardTitle className="text-3xl">Entrar no painel</CardTitle>
+          <CardDescription>Use o e-mail e a senha de administração.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
+            <div className="space-y-2">
+              <Label htmlFor="email">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -42,7 +43,7 @@ const LoginPage: React.FC = () => {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="password">Senha</Label>
               <Input
                 id="password"
@@ -52,18 +53,18 @@ const LoginPage: React.FC = () => {
                 required
               />
             </div>
-            {error && <p className="text-red-500">{error}</p>}
+            {error && <p className="text-[15px] text-destructive" role="alert">{error}</p>}
             <Button type="submit" className="w-full">Entrar</Button>
             
             <div className="text-center">
-              <Link to="/forgot-password" className="text-sm text-blue-600 hover:underline">
-                Esqueci minha senha?
+              <Link to="/forgot-password" className="text-[15px] font-bold underline underline-offset-4">
+                Esqueci minha senha
               </Link>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 };
 

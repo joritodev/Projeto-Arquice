@@ -204,7 +204,7 @@ cd backend && npm start      # Produção
 |---------|----------------|---------|
 | "Credenciais inválidas" | URL diferente entre Postman e front | Alinhar `VITE_ADMIN_API_BASE_URL` com o URL do Postman |
 | "Não foi possível ligar à API" | Env em falta, CORS ou rede | Verificar `.env`, reiniciar Vite, confirmar CORS no Render |
-| Formulário `/adm` fica em branco | API devolve config vazia | Normal antes do primeiro "Guardar"; valores vêm de `siteConfig.ts` |
+| Formulário `/adm` fica em branco | API devolve config vazia | Normal antes do primeiro "Publicar no site"; valores vêm de `siteConfig.ts` |
 | Upload com URL `localhost` em produção | `API_BASE_URL` não definido no Render | Definir `API_BASE_URL` no backend |
 
 ## Licença

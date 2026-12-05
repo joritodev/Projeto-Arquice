@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
 import { toast, Toaster } from "sonner";
-import { Pencil, Trash2, Plus, CheckCircle2, RotateCcw, UserRound } from "lucide-react";
+import { Pencil, Trash2, Plus, CheckCircle2, RotateCcw, UserRound, ExternalLink, LogOut } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Input } from "../components/ui/input";
@@ -19,6 +19,10 @@ import { createEmptyProject, getProjectIcon, type Project } from "../config/proj
 import { createEmptyMember, type TeamMember } from "../config/team";
 import { useAuth } from "../contexts/AuthContext";
 import { apiUrl } from "../lib/api";
+import { IMAGES } from "../config/siteConfig";
+import { getImagePath } from "../utils/imageLoader";
+
+const Logo = getImagePath(IMAGES.logo);
 
 const emailPattern = {
   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -48,7 +52,7 @@ export function AdminSiteConfigPage() {
     setValue,
     control,
     getValues,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = form;
 
   const { fields: projectFields, append, update, remove } = useFieldArray({
@@ -88,17 +92,17 @@ export function AdminSiteConfigPage() {
   const handleProjectSubmit = (project: Project) => {
     if (editingIndex === null) {
       append(project);
-      toast.success("Projeto adicionado. Lembre-se de Guardar para publicar.");
+      toast.success("Projeto adicionado. Clique em Publicar no site para valer.");
     } else {
       update(editingIndex, project);
-      toast.success("Projeto atualizado. Lembre-se de Guardar para publicar.");
+      toast.success("Projeto atualizado. Clique em Publicar no site para valer.");
     }
     setProjectDialogOpen(false);
   };
 
   const handleProjectDelete = (index: number) => {
     remove(index);
-    toast.success("Projeto removido. Lembre-se de Guardar para publicar.");
+    toast.success("Projeto removido. Clique em Publicar no site para valer.");
   };
 
   const toggleProjectGoalReached = (index: number) => {
@@ -126,17 +130,17 @@ export function AdminSiteConfigPage() {
   const handleMemberSubmit = (member: TeamMember) => {
     if (editingMemberIndex === null) {
       appendMember(member);
-      toast.success("Membro adicionado. Lembre-se de Guardar para publicar.");
+      toast.success("Membro adicionado. Clique em Publicar no site para valer.");
     } else {
       updateMember(editingMemberIndex, member);
-      toast.success("Membro atualizado. Lembre-se de Guardar para publicar.");
+      toast.success("Membro atualizado. Clique em Publicar no site para valer.");
     }
     setMemberDialogOpen(false);
   };
 
   const handleMemberDelete = (index: number) => {
     removeMember(index);
-    toast.success("Membro removido. Lembre-se de Guardar para publicar.");
+    toast.success("Membro removido. Clique em Publicar no site para valer.");
   };
 
   const loadFromServer = useCallback(async () => {
@@ -286,74 +290,121 @@ export function AdminSiteConfigPage() {
   const onSave = handleSubmit(async (data) => {
     try {
       await saveSiteConfig(data);
-      toast.success("Configuração guardada no servidor.");
+      toast.success("Pronto, o site foi atualizado.");
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Erro ao guardar.";
+      const msg = e instanceof Error ? e.message : "Erro ao publicar.";
       toast.error(msg);
     }
   });
 
+  const secoes = [
+    { value: "projetos", titulo: "Projetos", ajuda: "O que estamos construindo" },
+    { value: "membros", titulo: "Equipe", ajuda: "Quem está à frente" },
+    { value: "pix", titulo: "Doações por Pix", ajuda: "Código do QR Code" },
+    { value: "emails", titulo: "E-mails", ajuda: "Voluntários e contato" },
+    { value: "contacto", titulo: "Telefone e endereço", ajuda: "Aparecem no rodapé" },
+    { value: "redes", titulo: "Redes sociais", ajuda: "Instagram" },
+    { value: "org", titulo: "Dados da associação", ajuda: "Nome, descrição e CNPJ" },
+    { value: "imagens", titulo: "Imagens", ajuda: "Logo e fotos do site" },
+    { value: "favicon", titulo: "Ícone da aba", ajuda: "Favicon do navegador" },
+    { value: "conta", titulo: "Minha conta", ajuda: "Senha e e-mail de acesso" },
+  ];
+
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       <Toaster richColors position="top-right" />
 
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Administração — Site</h1>
-            <p className="text-sm text-muted-foreground">
-              Edição dos dados espelhados
-            </p>
+      <header className="sticky top-0 z-30 bg-primary text-primary-foreground">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={Logo} alt="" className="h-10 w-auto" width={52} height={40} />
+            <div className="min-w-0">
+              <p className="titulo-faixa truncate text-[24px]"><span className="sm:hidden">Painel</span><span className="hidden sm:inline">Painel da Arquice</span></p>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled={initializing} onClick={() => void loadFromServer()}>
-              Recarregar do servidor
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="hidden text-primary-foreground hover:bg-primary-foreground/10 sm:inline-flex">
+              <Link to="/" target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="size-4" aria-hidden="true" />
+                Ver site
+              </Link>
             </Button>
             <Button type="submit" form="admin-site-config-form" disabled={initializing || isSubmitting}>
-              {isSubmitting ? "A guardar…" : "Guardar"}
+              {isSubmitting ? "Publicando..." : "Publicar no site"}
             </Button>
-            <Button type="button" variant="destructive" onClick={handleLogout}>
-              Logout
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-primary-foreground hover:bg-primary-foreground/10"
+              onClick={handleLogout}
+              aria-label="Sair do painel"
+              title="Sair"
+            >
+              <LogOut className="size-5" aria-hidden="true" />
             </Button>
           </div>
         </div>
+        <div className="trama" aria-hidden="true" />
       </header>
 
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
         {!apiBase && (
-          <Card className="mb-6 border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-900">
-            <CardHeader className="py-3">
-              <CardTitle className="text-base text-amber-900 dark:text-amber-100">Modo sem API</CardTitle>
-              <CardDescription className="text-amber-900/90 dark:text-amber-100/90">
-                <code className="text-xs">VITE_ADMIN_API_BASE_URL</code> não está definido. O formulário mostra os
-                valores do código local; <strong>Guardar</strong> só funciona após configurar a variável e ter o
-                backend a responder. Consulte <code className="text-xs">src/admin/BACKEND_INTEGRATION.md</code>.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+          <div className="mb-6 rounded-field border-l-[6px] border-brand bg-warning-muted px-5 py-4 text-[15px]">
+            <p className="font-bold">Modo sem API</p>
+            <p className="mt-1 text-muted-foreground">
+              <code className="text-xs">VITE_ADMIN_API_BASE_URL</code> não está definido. O painel mostra os
+              valores do código local e <strong>Publicar no site</strong> só funciona depois de configurar a
+              variável com o backend no ar. Veja <code className="text-xs">src/admin/BACKEND_INTEGRATION.md</code>.
+            </p>
+          </div>
         )}
 
-        <form id="admin-site-config-form" onSubmit={onSave} className="space-y-6">
-          <Tabs defaultValue="emails" className="w-full">
-            <TabsList className="flex flex-wrap h-auto gap-1">
-              <TabsTrigger value="emails">Emails</TabsTrigger>
-              <TabsTrigger value="pix">PIX</TabsTrigger>
-              <TabsTrigger value="org">Organização</TabsTrigger>
-              <TabsTrigger value="contacto">Contato</TabsTrigger>
-              <TabsTrigger value="redes">Redes</TabsTrigger>
-              <TabsTrigger value="imagens">Imagens</TabsTrigger>
-              <TabsTrigger value="projetos">Projetos</TabsTrigger>
-              <TabsTrigger value="membros">Membros</TabsTrigger>
-              <TabsTrigger value="favicon">Favicon</TabsTrigger>
-              <TabsTrigger value="conta">Conta</TabsTrigger>
+        {isDirty && !initializing && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-field bg-brand/15 px-5 py-3 text-[15px]" role="status">
+            <span>
+              Você tem mudanças que <strong>ainda não estão no site</strong>.
+            </span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void loadFromServer()}>
+              <RotateCcw className="size-4" aria-hidden="true" />
+              Descartar e recarregar
+            </Button>
+          </div>
+        )}
+
+        <form id="admin-site-config-form" onSubmit={onSave}>
+          <Tabs defaultValue="projetos" orientation="vertical" className="grid gap-6 lg:grid-cols-[264px_1fr] lg:gap-10">
+            <TabsList className="flex h-auto w-full flex-row gap-1 overflow-x-auto rounded-none bg-transparent p-0 lg:flex-col lg:self-start lg:overflow-visible">
+              {secoes.map((sec) => (
+                <TabsTrigger
+                  key={sec.value}
+                  value={sec.value}
+                  className="h-auto shrink-0 flex-none flex-col items-start justify-start gap-0 rounded-field border-0 px-4 py-2.5 text-left text-base font-normal text-foreground hover:bg-foreground/[0.05] data-[state=active]:bg-card data-[state=active]:font-bold data-[state=active]:shadow-[inset_4px_0_0_hsl(var(--brand))] lg:w-full"
+                >
+                  {sec.titulo}
+                  <span className="hidden text-[13px] font-normal text-muted-foreground lg:block">{sec.ajuda}</span>
+                </TabsTrigger>
+              ))}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="mt-4 hidden w-fit lg:inline-flex"
+                disabled={initializing}
+                onClick={() => void loadFromServer()}
+              >
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Recarregar do servidor
+              </Button>
             </TabsList>
 
+            <div className="min-w-0">
             <TabsContent value="emails">
               <Card>
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Emails</CardTitle>
+                      <CardTitle>E-mails</CardTitle>
                       <CardDescription>Formulários de voluntários e email público no rodapé.</CardDescription>
                     </div>
                     <TabHelpDialog
@@ -375,7 +426,7 @@ export function AdminSiteConfigPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="orgEmail">Email da organização (formulários)</Label>
                     <Input
                       id="orgEmail"
@@ -385,7 +436,7 @@ export function AdminSiteConfigPage() {
                     />
                     <FieldError message={errors.orgEmail?.message} />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="contactEmail">Email de contato público</Label>
                     <Input
                       id="contactEmail"
@@ -404,7 +455,7 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Chave PIX</CardTitle>
+                      <CardTitle>Doações por Pix</CardTitle>
                       <CardDescription>Código PIX (EMV) para doações.</CardDescription>
                     </div>
                     <TabHelpDialog
@@ -438,7 +489,7 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Organização</CardTitle>
+                      <CardTitle>Dados da associação</CardTitle>
                       <CardDescription>Nome, descrição e CNPJ exibidos no site.</CardDescription>
                     </div>
                     <TabHelpDialog
@@ -470,22 +521,22 @@ export function AdminSiteConfigPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="orgName">Nome curto</Label>
                     <Input id="orgName" {...register("orgName", { required: "Obrigatório" })} />
                     <FieldError message={errors.orgName?.message} />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="orgFullName">Nome completo</Label>
                     <Textarea id="orgFullName" rows={3} {...register("orgFullName", { required: "Obrigatório" })} />
                     <FieldError message={errors.orgFullName?.message} />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="orgDescription">Descrição curta</Label>
                     <Textarea id="orgDescription" rows={3} {...register("orgDescription", { required: "Obrigatório" })} />
                     <FieldError message={errors.orgDescription?.message} />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="orgCnpj">CNPJ</Label>
                     <Input id="orgCnpj" {...register("orgCnpj", { required: "Obrigatório" })} />
                     <FieldError message={errors.orgCnpj?.message} />
@@ -499,7 +550,7 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Contato</CardTitle>
+                      <CardTitle>Telefone e endereço</CardTitle>
                       <CardDescription>Telefone e endereço.</CardDescription>
                     </div>
                     <TabHelpDialog
@@ -512,7 +563,7 @@ export function AdminSiteConfigPage() {
                             "O número de telefone de contato que aparece no site para o público ligar ou chamar.",
                         },
                         {
-                          label: "Morada / comunidade",
+                          label: "Endereço / comunidade",
                           description:
                             "A rua e número (ou o nome da comunidade) onde a organização fica ou atua. Aparece na área de contato/endereço.",
                         },
@@ -534,28 +585,28 @@ export function AdminSiteConfigPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="contactPhone">Telefone</Label>
                     <Input id="contactPhone" {...register("contactPhone", { required: "Obrigatório" })} />
                     <FieldError message={errors.contactPhone?.message} />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <Label htmlFor="street">Morada / comunidade</Label>
+                      <Label htmlFor="street">Endereço / comunidade</Label>
                       <Input id="street" {...register("contactAddress.street", { required: "Obrigatório" })} />
                       <FieldError message={errors.contactAddress?.street?.message} />
                     </div>
-                    <div>
+                    <div className="space-y-2">
                       <Label htmlFor="neighborhood">Bairro / zona</Label>
                       <Input id="neighborhood" {...register("contactAddress.neighborhood", { required: "Obrigatório" })} />
                       <FieldError message={errors.contactAddress?.neighborhood?.message} />
                     </div>
-                    <div>
+                    <div className="space-y-2">
                       <Label htmlFor="city">Cidade</Label>
                       <Input id="city" {...register("contactAddress.city", { required: "Obrigatório" })} />
                       <FieldError message={errors.contactAddress?.city?.message} />
                     </div>
-                    <div>
+                    <div className="space-y-2">
                       <Label htmlFor="state">Estado (UF)</Label>
                       <Input id="state" maxLength={2} {...register("contactAddress.state", { required: "Obrigatório" })} />
                       <FieldError message={errors.contactAddress?.state?.message} />
@@ -604,12 +655,12 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Ficheiros de imagem</CardTitle>
-                      <CardDescription>Nomes dos ficheiros em src/assets/ (ex.: Logo.png).</CardDescription>
+                      <CardTitle>Imagens</CardTitle>
+                      <CardDescription>Nome do arquivo em src/assets/ (ex.: Logo.png) ou envie uma imagem nova.</CardDescription>
                     </div>
                     <TabHelpDialog
                       title="Sobre a aba Imagens"
-                      intro="Aqui você troca as fotos do site. Em cada campo, clique para escolher uma imagem do seu computador — ela é enviada automaticamente."
+                      intro="Aqui você troca as fotos do site. Em cada campo, clique para escolher uma imagem do seu computador. Ela é enviada na hora."
                       items={[
                         {
                           label: "Logo",
@@ -617,14 +668,14 @@ export function AdminSiteConfigPage() {
                             "O logotipo da organização. Aparece no topo do site (no menu) e identifica a marca em toda a página.",
                         },
                         {
-                          label: "Banner",
+                          label: "Foto da sede",
                           description:
-                            "A imagem grande de destaque no início da página — geralmente a primeira coisa que a pessoa vê ao abrir o site.",
+                            "A foto da sede. Aparece em \"Quem somos\", em cima da ficha da associação.",
                         },
                         {
-                          label: "Sobre",
+                          label: "Foto principal",
                           description:
-                            "A foto que acompanha a seção \"Sobre\" (quem somos), onde a organização se apresenta.",
+                            "A foto grande do topo do site, dentro do sol. Use uma foto horizontal com pessoas da comunidade.",
                         },
                         {
                           label: "Causa",
@@ -636,7 +687,7 @@ export function AdminSiteConfigPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-2">
-                  <div>
+                  <div className="space-y-2">
                     <Label htmlFor="imgLogo">Logo</Label>
                     <Input
                       id="imgLogo"
@@ -646,8 +697,8 @@ export function AdminSiteConfigPage() {
                     />
                     <FieldError message={errors.images?.logo?.message} />
                   </div>
-                  <div>
-                    <Label htmlFor="imgBanner">Banner</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="imgBanner">Foto da sede</Label>
                     <Input
                       id="imgBanner"
                       type="file"
@@ -656,8 +707,8 @@ export function AdminSiteConfigPage() {
                     />
                     <FieldError message={errors.images?.banner?.message} />
                   </div>
-                  <div>
-                    <Label htmlFor="imgAbout">Sobre</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="imgAbout">Foto principal (topo)</Label>
                     <Input
                       id="imgAbout"
                       type="file"
@@ -666,8 +717,8 @@ export function AdminSiteConfigPage() {
                     />
                     <FieldError message={errors.images?.about?.message} />
                   </div>
-                  <div>
-                    <Label htmlFor="imgCause">Causa</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="imgCause">Foto da causa</Label>
                     <Input
                       id="imgCause"
                       type="file"
@@ -684,17 +735,17 @@ export function AdminSiteConfigPage() {
               <Card>
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <CardTitle>Projetos Futuros</CardTitle>
+                    <CardTitle>Projetos</CardTitle>
                     <CardDescription>
                       Crie, edite, marque como "Meta alcançada" ou remova os projetos
                       exibidos na home. As alterações são publicadas ao clicar em{" "}
-                      <strong>Guardar</strong>.
+                      <strong>Publicar no site</strong>.
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <TabHelpDialog
-                      title="Sobre a aba Projetos Futuros"
-                      intro="Esta aba controla os cards de projetos que aparecem na seção 'Projetos Futuros' da página inicial."
+                      title="Sobre os projetos"
+                      intro="Esta aba controla os cards de projetos que aparecem na seção 'O que estamos construindo' da página inicial."
                       items={[
                         {
                           label: "Botão \"Novo projeto\"",
@@ -817,17 +868,17 @@ export function AdminSiteConfigPage() {
               <Card>
                 <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <CardTitle>Principais Representantes</CardTitle>
+                    <CardTitle>Equipe</CardTitle>
                     <CardDescription>
                       Crie, edite ou remova os membros exibidos na seção
-                      "Principais Representantes" da home. As alterações são
-                      publicadas ao clicar em <strong>Guardar</strong>.
+                      "Quem está à frente" da página inicial. As alterações são
+                      publicadas ao clicar em <strong>Publicar no site</strong>.
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <TabHelpDialog
                       title="Sobre a aba Membros"
-                      intro="Esta aba controla os cards de pessoas que aparecem na seção 'Principais Representantes' da página inicial."
+                      intro="Esta aba controla os cards de pessoas que aparecem na seção 'Quem está à frente' da página inicial."
                       items={[
                         {
                           label: "Botão \"Novo membro\"",
@@ -842,7 +893,7 @@ export function AdminSiteConfigPage() {
                         {
                           label: "Foto",
                           description:
-                            "Escolha uma imagem do seu computador — ela é enviada automaticamente e aparece no topo do card, em formato redondo.",
+                            "Escolha uma imagem do seu computador. Ela é enviada na hora e aparece no topo do card, em pé (formato retrato).",
                         },
                         {
                           label: "LinkedIn e Email",
@@ -929,8 +980,8 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Favicon</CardTitle>
-                      <CardDescription>Caminho público (ficheiro em public/), ex.: /Logo.ico</CardDescription>
+                      <CardTitle>Ícone da aba</CardTitle>
+                      <CardDescription>Caminho público (arquivo em public/), ex.: /Logo.ico</CardDescription>
                     </div>
                     <TabHelpDialog
                       title="Sobre a aba Favicon"
@@ -958,7 +1009,7 @@ export function AdminSiteConfigPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle>Conta Admin</CardTitle>
+                      <CardTitle>Minha conta</CardTitle>
                       <CardDescription>Alterar senha e email da conta administrativa.</CardDescription>
                     </div>
                     <TabHelpDialog
@@ -980,7 +1031,7 @@ export function AdminSiteConfigPage() {
                         <>
                           <strong>Atenção:</strong> nesta aba, as mudanças são
                           aplicadas pelos botões <strong>Alterar Senha</strong> e{" "}
-                          <strong>Alterar Email</strong> — não pelo botão Guardar.
+                          <strong>Alterar e-mail</strong>, e não pelo botão Publicar no site.
                         </>
                       }
                     />
@@ -990,15 +1041,15 @@ export function AdminSiteConfigPage() {
                   <div>
                     <h3 className="text-lg font-medium">Alterar Senha</h3>
                     <div className="space-y-4 mt-4">
-                      <div>
+                      <div className="space-y-2">
                         <Label htmlFor="currentPassword">Senha Atual</Label>
                         <Input id="currentPassword" type="password" />
                       </div>
-                      <div>
+                      <div className="space-y-2">
                         <Label htmlFor="newPassword">Nova Senha</Label>
                         <Input id="newPassword" type="password" />
                       </div>
-                      <div>
+                      <div className="space-y-2">
                         <Label htmlFor="confirmPassword">Confirmar Nova Senha</Label>
                         <Input id="confirmPassword" type="password" />
                       </div>
@@ -1008,11 +1059,11 @@ export function AdminSiteConfigPage() {
                   <div>
                     <h3 className="text-lg font-medium">Alterar Email</h3>
                     <div className="space-y-4 mt-4">
-                      <div>
+                      <div className="space-y-2">
                         <Label htmlFor="newEmail">Novo Email</Label>
                         <Input id="newEmail" type="email" />
                       </div>
-                      <div>
+                      <div className="space-y-2">
                         <Label htmlFor="passwordForEmail">Senha Atual</Label>
                         <Input id="passwordForEmail" type="password" />
                       </div>
@@ -1022,6 +1073,7 @@ export function AdminSiteConfigPage() {
                 </CardContent>
               </Card>
             </TabsContent>
+            </div>
           </Tabs>
         </form>
 
@@ -1041,11 +1093,6 @@ export function AdminSiteConfigPage() {
           onSubmit={handleMemberSubmit}
         />
 
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          <Link to="/" className="underline underline-offset-4 hover:text-foreground">
-            Voltar ao site
-          </Link>
-        </p>
       </div>
     </div>
   );

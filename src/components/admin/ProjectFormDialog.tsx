@@ -81,7 +81,7 @@ export function ProjectFormDialog({
             onSubmit={handleSubmit}
             className="space-y-4 order-2 lg:order-1 lg:pr-12"
           >
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="project-title">Título *</Label>
               <Input
                 id="project-title"
@@ -93,7 +93,7 @@ export function ProjectFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="project-description">Descrição</Label>
               <Textarea
                 id="project-description"
@@ -104,7 +104,7 @@ export function ProjectFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Ícone</Label>
               <div className="mt-1.5 grid grid-cols-6 gap-2">
                 {PROJECT_ICON_OPTIONS.map((opt) => {
@@ -131,7 +131,7 @@ export function ProjectFormDialog({
               </div>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="project-goal">Meta (R$)</Label>
               <Input
                 id="project-goal"
@@ -146,7 +146,7 @@ export function ProjectFormDialog({
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="project-impact">Impacto</Label>
               <Input
                 id="project-impact"

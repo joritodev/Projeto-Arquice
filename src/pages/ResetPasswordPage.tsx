@@ -6,6 +6,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Alert, AlertDescription } from '../components/ui/alert';
 import { apiUrl } from '../lib/api';
+import { AuthShell } from '../components/AuthShell';
 
 const ResetPasswordPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -78,8 +79,8 @@ const ResetPasswordPage: React.FC = () => {
 
   if (!token) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-100">
-        <Card className="w-full max-w-md">
+      <AuthShell>
+        <Card className="w-full max-w-md p-2">
           <CardHeader>
             <CardTitle>Erro</CardTitle>
           </CardHeader>
@@ -88,24 +89,24 @@ const ResetPasswordPage: React.FC = () => {
               <AlertDescription>Token inválido ou expirado</AlertDescription>
             </Alert>
             <Link to="/login">
-              <Button className="w-full">Voltar ao Login</Button>
+              <Button className="w-full">Voltar ao login</Button>
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card className="w-full max-w-md p-2">
         <CardHeader>
-          <CardTitle>Redefinir Senha</CardTitle>
+          <CardTitle className="text-3xl">Nova senha</CardTitle>
           <CardDescription>Digite sua nova senha</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="newPassword">Nova Senha</Label>
               <Input
                 id="newPassword"
@@ -117,7 +118,7 @@ const ResetPasswordPage: React.FC = () => {
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirmar Senha</Label>
               <Input
                 id="confirmPassword"
@@ -137,7 +138,7 @@ const ResetPasswordPage: React.FC = () => {
 
             {message && (
               <Alert>
-                <AlertDescription className="text-green-700">{message}</AlertDescription>
+                <AlertDescription className="text-success">{message}</AlertDescription>
               </Alert>
             )}
 
@@ -146,14 +147,14 @@ const ResetPasswordPage: React.FC = () => {
             </Button>
 
             <div className="text-center">
-              <Link to="/login" className="text-sm text-blue-600 hover:underline">
-                Voltar ao Login
+              <Link to="/login" className="text-[15px] font-bold underline underline-offset-4">
+                Voltar ao login
               </Link>
             </div>
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 };
 

@@ -1,24 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { Checkbox } from "./ui/checkbox";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
-import { Heart, QrCode, Users, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { QrCode, Users, CheckCircle2, Loader2, AlertCircle, Copy } from "lucide-react";
 import { Alert, AlertDescription } from "./ui/alert";
 import { QRCodeSVG } from "qrcode.react";
 import { ORG_EMAIL, PIX_KEY, ORG_FULL_NAME } from "../config/siteConfig";
 
 export function DonationSection() {
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [donorName, setDonorName] = useState("");
-  const [donorEmail, setDonorEmail] = useState("");
-  const [donorPhone, setDonorPhone] = useState("");
-  const [consentGiven, setConsentGiven] = useState(false);
-  
+  const [pixCopiado, setPixCopiado] = useState(false);
+
   // Estados para formulário de voluntário
   const [volunteerFormSubmitted, setVolunteerFormSubmitted] = useState(false);
   const [volName, setVolName] = useState("");
@@ -31,19 +25,20 @@ export function DonationSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleDonation = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!consentGiven) {
-      alert("Por favor, aceite os termos de privacidade para continuar.");
-      return;
+  const copiarPix = async () => {
+    try {
+      await navigator.clipboard.writeText(PIX_KEY);
+      setPixCopiado(true);
+      window.setTimeout(() => setPixCopiado(false), 4000);
+    } catch (error) {
+      console.error("Erro ao copiar:", error);
     }
-    setFormSubmitted(true);
   };
 
   const handleVolunteerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!volConsentGiven) {
-      alert("Por favor, aceite os termos de privacidade para continuar.");
+      setSubmitError("Para enviar, marque que aceita os termos de privacidade.");
       return;
     }
 
@@ -181,377 +176,149 @@ Este é um email automático, por favor não responda.
   };
 
   return (
-    <section 
-      id="doacoes" 
-      className="relative isolate overflow-hidden py-20 md:py-28 bg-gradient-to-br from-brand/5 to-secondary/10"
-      aria-labelledby="donation-heading"
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-28 -left-20 h-[30rem] w-[30rem] rounded-full bg-brand/[0.07] blur-3xl" />
-        <div className="absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-brand-blue/[0.05] blur-3xl" />
-      </div>
+    <section id="doacoes" aria-labelledby="donation-heading" className="bg-brand text-brand-foreground">
+      <div className="trama-invertida" aria-hidden="true" />
+      <div className="container mx-auto px-4 py-20 md:px-6 md:py-28">
+        <div className="max-w-[56ch]" data-reveal>
+          <h2 id="donation-heading" className="titulo-faixa text-[48px] md:text-[72px]">
+            Apoie a Arquice
+          </h2>
+          <p className="mt-5 text-lg font-bold leading-relaxed md:text-xl">
+            Doe por Pix ou dê seu tempo como voluntário. Qualquer valor ajuda.
+          </p>
+        </div>
 
-      <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12" data-reveal>
-            <h2 id="donation-heading" className="mb-6">
-              Faça Parte Desta Transformação
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Sua doação é essencial para continuarmos nosso trabalho. 
-              Cada contribuição, independente do valor, faz a diferença.
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]" data-reveal style={{ "--reveal-delay": "100ms" } as React.CSSProperties}>
+          {/* Pix: o QR aparece direto, sem formulário antes */}
+          <div className="rounded-[var(--radius)] bg-primary p-7 text-primary-foreground md:p-9">
+            <h3 className="flex items-center gap-3 text-[28px]">
+              <QrCode className="size-7 text-brand" aria-hidden="true" />
+              Doe por Pix
+            </h3>
+            <p className="mt-2 text-primary-foreground/75">
+              Aponte a câmera do app do banco para o código ou copie o Pix copia e cola.
             </p>
+            <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-end">
+              <div className="shrink-0 rounded-2xl bg-white p-3">
+                <QRCodeSVG value={PIX_KEY} size={188} level="M" marginSize={1} title="QR Code do Pix da Arquice" />
+              </div>
+              <div className="w-full">
+                <Button type="button" size="lg" className="w-full" onClick={() => void copiarPix()}>
+                  {pixCopiado ? <CheckCircle2 className="size-5" aria-hidden="true" /> : <Copy className="size-5" aria-hidden="true" />}
+                  {pixCopiado ? "Copiado" : "Copiar Pix copia e cola"}
+                </Button>
+                <p className="mt-2 min-h-5 text-sm text-primary-foreground/70" aria-live="polite">
+                  {pixCopiado ? "Agora é só colar no app do banco." : ""}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 border-t border-primary-foreground/15 pt-6">
+              <h4 className="text-lg">Como sua doação é usada</h4>
+              <ul className="mt-4 grid grid-cols-3 gap-4">
+                {[
+                  { pct: "85%", txt: "direto nos projetos e nas famílias" },
+                  { pct: "10%", txt: "formação de equipe e voluntários" },
+                  { pct: "5%", txt: "custos administrativos" },
+                ].map((i) => (
+                  <li key={i.pct}>
+                    <span className="numero block text-[34px] leading-none text-brand">{i.pct}</span>
+                    <span className="mt-1 block text-sm text-primary-foreground/75">{i.txt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
+          {/* Voluntariado */}
+          <div className="rounded-[var(--radius)] bg-card p-7 text-card-foreground md:p-9">
+            <h3 className="flex items-center gap-3 text-[28px]">
+              <Users className="size-7 text-brand-green" aria-hidden="true" />
+              Seja voluntário
+            </h3>
+            <p className="mt-2 text-muted-foreground">
+              Conte o que você sabe fazer e quando pode ajudar. A associação responde por e-mail.
+            </p>
 
-          <Tabs
-            defaultValue="monetary"
-            className="w-full"
-            data-reveal
-            style={{ "--reveal-delay": "100ms" } as React.CSSProperties}
-          >
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="monetary" className="text-base">
-                <QrCode className="h-4 w-4 mr-2" aria-hidden="true" />
-                Doação Financeira
-              </TabsTrigger>
-              <TabsTrigger value="volunteer" className="text-base">
-                <Users className="h-4 w-4 mr-2" aria-hidden="true" />
-                Seja Voluntário
-              </TabsTrigger>
-            </TabsList>
+            {!volunteerFormSubmitted ? (
+              <form onSubmit={handleVolunteerSubmit} className="mt-6 space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="vol-name">Nome completo</Label>
+                    <Input id="vol-name" autoComplete="name" value={volName} onChange={(e) => setVolName(e.target.value)} required aria-required="true" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="vol-email">E-mail</Label>
+                    <Input id="vol-email" type="email" autoComplete="email" value={volEmail} onChange={(e) => setVolEmail(e.target.value)} required aria-required="true" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="vol-phone">Telefone</Label>
+                    <Input id="vol-phone" type="tel" autoComplete="tel" placeholder="(88) 90000-0000" value={volPhone} onChange={(e) => setVolPhone(e.target.value)} required aria-required="true" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="vol-city">Cidade</Label>
+                    <Input id="vol-city" autoComplete="address-level2" value={volCity} onChange={(e) => setVolCity(e.target.value)} required aria-required="true" />
+                  </div>
+                </div>
 
-            <TabsContent value="monetary">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Contribua Financeiramente</CardTitle>
-                  <CardDescription>
-                    100% da sua doação é destinada aos nossos projetos sociais
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {!formSubmitted ? (
-                    <form onSubmit={handleDonation} className="space-y-6">
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="donor-name">Nome Completo *</Label>
-                          <Input 
-                            id="donor-name" 
-                            placeholder="Seu nome completo"
-                            value={donorName}
-                            onChange={(e) => setDonorName(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
+                <div className="space-y-2">
+                  <Label htmlFor="vol-skills">O que você sabe fazer</Label>
+                  <Textarea id="vol-skills" rows={3} placeholder="Costura, aulas, esporte, redes sociais..." value={volSkills} onChange={(e) => setVolSkills(e.target.value)} />
+                </div>
 
-                        <div>
-                          <Label htmlFor="donor-email">E-mail *</Label>
-                          <Input 
-                            id="donor-email" 
-                            type="email" 
-                            placeholder="seu@email.com"
-                            value={donorEmail}
-                            onChange={(e) => setDonorEmail(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
+                <div className="space-y-2">
+                  <Label htmlFor="vol-availability">Quando pode ajudar</Label>
+                  <Textarea id="vol-availability" rows={2} placeholder="Dias e horários" value={volAvailability} onChange={(e) => setVolAvailability(e.target.value)} />
+                </div>
 
-                        <div>
-                          <Label htmlFor="donor-phone">Telefone *</Label>
-                          <Input 
-                            id="donor-phone" 
-                            type="tel" 
-                            placeholder="(00) 00000-0000"
-                            value={donorPhone}
-                            onChange={(e) => setDonorPhone(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
-                      </div>
+                <div className="flex items-start gap-3">
+                  <Checkbox id="vol-consent" checked={volConsentGiven} onCheckedChange={(checked) => setVolConsentGiven(checked === true)} required aria-required="true" className="mt-0.5" />
+                  <Label htmlFor="vol-consent" className="text-[15px] font-normal leading-snug">
+                    <span>
+                      Aceito os{" "}
+                      <Link to="/privacidade" className="font-bold underline underline-offset-2">
+                        termos de privacidade
+                      </Link>{" "}
+                      e autorizo o uso dos meus dados para este contato, conforme a LGPD.
+                    </span>
+                  </Label>
+                </div>
 
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <h4 className="mb-3 flex items-center gap-2">
-                          <Heart className="h-5 w-5 text-brand" aria-hidden="true" />
-                          Como sua doação é utilizada
-                        </h4>
-                        <ul className="space-y-2 text-sm text-muted-foreground">
-                          <li className="flex items-start gap-2">
-                            <Heart className="h-4 w-4 text-brand mt-0.5 flex-shrink-0" aria-hidden="true" />
-                            <span>85% destinados diretamente aos projetos e beneficiários</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <Heart className="h-4 w-4 text-brand mt-0.5 flex-shrink-0" aria-hidden="true" />
-                            <span>10% em capacitação de equipe e voluntários</span>
-                          </li>
-                          <li className="flex items-start gap-2">
-                            <Heart className="h-4 w-4 text-brand mt-0.5 flex-shrink-0" aria-hidden="true" />
-                            <span>5% em custos administrativos essenciais</span>
-                          </li>
-                        </ul>
-                      </div>
+                {submitError && (
+                  <Alert className="border-destructive/30 bg-destructive/10">
+                    <AlertCircle className="size-4 text-destructive" />
+                    <AlertDescription className="text-destructive">{submitError}</AlertDescription>
+                  </Alert>
+                )}
 
-                      <div className="space-y-3">
-                        <div className="flex items-start space-x-2">
-                          <Checkbox 
-                            id="consent" 
-                            checked={consentGiven}
-                            onCheckedChange={(checked) => setConsentGiven(checked === true)}
-                            required
-                            aria-required="true"
-                            className="mt-0.5 flex-shrink-0"
-                          />
-                          <Label 
-                            htmlFor="consent" 
-                            className="text-sm font-normal leading-tight peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex-1"
-                          >
-                            <span className="whitespace-normal">
-                              Aceito os{" "}
-                              <Link 
-                                to="/privacidade" 
-                                className="text-brand underline hover:text-brand/80 inline"
-                              >
-                                termos de privacidade
-                              </Link>
-                              {" "}e autorizo o tratamento dos meus dados pessoais conforme a LGPD. *
-                            </span>
-                          </Label>
-                        </div>
-                        <Button 
-                          type="submit" 
-                          size="lg" 
-                          className="w-full"
-                          disabled={!consentGiven}
-                        >
-                          <Heart className="h-5 w-5 mr-2" aria-hidden="true" />
-                          Continuar com a Doação
-                        </Button>
-                      </div>
-                    </form>
+                <Button type="submit" size="lg" variant="secondary" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                      Enviando...
+                    </>
                   ) : (
-                    <div className="space-y-6">
-                      <Alert className="bg-success-muted border-success-border">
-                        <CheckCircle2 className="h-4 w-4 text-success" />
-                        <AlertDescription className="text-success">
-                          <strong>Obrigado pela sua doação!</strong> Em breve você receberá um e-mail de agradecimento.
-                        </AlertDescription>
-                      </Alert>
-
-                      <div className="bg-muted/50 p-6 rounded-lg">
-                        <div className="text-center space-y-4">
-                          <div className="flex items-center justify-center gap-2 mb-4">
-                            <QrCode className="h-6 w-6 text-brand" aria-hidden="true" />
-                            <h3 className="text-lg font-semibold">Escaneie o QR Code para doar</h3>
-                          </div>
-                          
-                          <div className="flex justify-center">
-                            <div className="bg-white p-4 rounded-lg border-2 border-brand/20">
-                              <QRCodeSVG 
-                                value={PIX_KEY}
-                                size={256}
-                                level="H"
-                                includeMargin={true}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex gap-3">
-                        <Button
-                          variant="outline"
-                          className="flex-1"
-                          onClick={() => {
-                            setFormSubmitted(false);
-                            setDonorName("");
-                            setDonorEmail("");
-                            setDonorPhone("");
-                          }}
-                        >
-                          Nova Doação
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="flex-1"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(PIX_KEY);
-                              alert("Chave PIX copiada para a área de transferência!");
-                            } catch (error) {
-                              console.error("Erro ao copiar:", error);
-                            }
-                          }}
-                        >
-                          Copiar Chave PIX
-                        </Button>
-                      </div>
-                    </div>
+                    "Enviar inscrição"
                   )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="volunteer">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Seja um Voluntário</CardTitle>
-                  <CardDescription>
-                    Doe seu tempo e talento para transformar vidas
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {!volunteerFormSubmitted ? (
-                    <form onSubmit={handleVolunteerSubmit} className="space-y-6">
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="vol-name">Nome Completo *</Label>
-                          <Input 
-                            id="vol-name" 
-                            placeholder="Seu nome"
-                            value={volName}
-                            onChange={(e) => setVolName(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="vol-email">E-mail *</Label>
-                          <Input 
-                            id="vol-email" 
-                            type="email" 
-                            placeholder="seu@email.com"
-                            value={volEmail}
-                            onChange={(e) => setVolEmail(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <div>
-                          <Label htmlFor="vol-phone">Telefone *</Label>
-                          <Input 
-                            id="vol-phone" 
-                            type="tel" 
-                            placeholder="(00) 00000-0000"
-                            value={volPhone}
-                            onChange={(e) => setVolPhone(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="vol-city">Cidade *</Label>
-                          <Input 
-                            id="vol-city" 
-                            placeholder="Sua cidade"
-                            value={volCity}
-                            onChange={(e) => setVolCity(e.target.value)}
-                            required
-                            aria-required="true"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="vol-skills">Habilidades e Experiências</Label>
-                        <Textarea 
-                          id="vol-skills"
-                          placeholder="Conte-nos sobre suas habilidades, experiências e áreas de interesse..."
-                          rows={4}
-                          value={volSkills}
-                          onChange={(e) => setVolSkills(e.target.value)}
-                        />
-                      </div>
-
-                      <div>
-                        <Label htmlFor="vol-availability">Disponibilidade</Label>
-                        <Textarea 
-                          id="vol-availability"
-                          placeholder="Quais dias e horários você pode dedicar ao voluntariado?"
-                          rows={3}
-                          value={volAvailability}
-                          onChange={(e) => setVolAvailability(e.target.value)}
-                        />
-                      </div>
-
-                      <div className="flex items-start space-x-2">
-                        <Checkbox 
-                          id="vol-consent" 
-                          checked={volConsentGiven}
-                          onCheckedChange={(checked) => setVolConsentGiven(checked === true)}
-                          required
-                          aria-required="true"
-                          className="mt-0.5 flex-shrink-0"
-                        />
-                        <Label 
-                          htmlFor="vol-consent" 
-                          className="text-sm font-normal leading-tight peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex-1"
-                        >
-                          <span className="whitespace-normal">
-                            Aceito os{" "}
-                            <Link 
-                              to="/privacidade" 
-                              className="text-brand underline hover:text-brand/80 inline"
-                            >
-                              termos de privacidade
-                            </Link>
-                            {" "}e autorizo o tratamento dos meus dados pessoais conforme a LGPD. *
-                          </span>
-                        </Label>
-                      </div>
-
-                      {submitError && (
-                        <Alert className="bg-destructive/10 border-destructive/30">
-                          <AlertCircle className="h-4 w-4 text-destructive" />
-                          <AlertDescription className="text-destructive">
-                            {submitError}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-
-                      <Button 
-                        type="submit" 
-                        size="lg" 
-                        className="w-full"
-                        disabled={!volConsentGiven || isSubmitting}
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="h-5 w-5 mr-2 animate-spin" aria-hidden="true" />
-                            Enviando...
-                          </>
-                        ) : (
-                          <>
-                            <Users className="h-5 w-5 mr-2" aria-hidden="true" />
-                            Enviar Inscrição
-                          </>
-                        )}
-                      </Button>
-                    </form>
-                  ) : (
-                    <div className="space-y-4">
-                      <Alert className="bg-success-muted border-success-border">
-                        <CheckCircle2 className="h-4 w-4 text-success" />
-                        <AlertDescription className="text-success">
-                          <strong>Obrigado pelo seu interesse em ser voluntário!</strong> Em breve entraremos em contato através do e-mail informado.
-                        </AlertDescription>
-                      </Alert>
-                      <Alert className="bg-info-muted border-info-border">
-                        <AlertCircle className="h-4 w-4 text-info" />
-                        <AlertDescription className="text-info text-sm">
-                          <strong>📧 Importante:</strong> Você receberá um email do FormSubmit pedindo para ativar o recebimento de emails. É necessário clicar no botão "ACTIVATE FORM" para receber nosso email de agradecimento e futuras comunicações. Este processo acontece apenas uma vez.
-                        </AlertDescription>
-                      </Alert>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+                </Button>
+              </form>
+            ) : (
+              <div className="mt-6 space-y-4">
+                <Alert className="border-success-border bg-success-muted">
+                  <CheckCircle2 className="size-4 text-success" />
+                  <AlertDescription className="text-success">
+                    <strong>Inscrição recebida, obrigado!</strong> A associação vai falar com você pelo e-mail informado.
+                  </AlertDescription>
+                </Alert>
+                <Alert className="border-info-border bg-info-muted">
+                  <AlertCircle className="size-4 text-info" />
+                  <AlertDescription className="text-sm text-info">
+                    Você pode receber um e-mail do FormSubmit pedindo para ativar o recebimento. Clique em "ACTIVATE FORM" uma vez para receber as mensagens da associação.
+                  </AlertDescription>
+                </Alert>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>
